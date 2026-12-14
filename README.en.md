@@ -4,34 +4,45 @@
 
 **Your agents already know your project. Let them talk.**
 
-You and Codex have traced a bug that loses edits during sync. In another conversation, you and Antigravity have tried three conflict prompts and learned which one interrupts the writer most. Now you have a question for both of them.
-
-> A phone and a laptop edited the same paragraph offline. When they reconnect, can we keep both versions and let the writer keep typing?
-
-AI Meeting Desk lets you chair a meeting across **your existing Codex and Antigravity conversations**. Paste one invitation into each client. Both assistants can draw on the work you’ve already done together, without starting fresh sessions, setting up another model API key or relaying every reply by hand.
+Send one invitation to your current Codex conversation and another to Antigravity. Each brings its own project history. You can listen, challenge an assumption, pause the discussion or make the call. After the meeting, keep working in the same two threads.
 
 **Windows · Python 3.12 · Simplified Chinese UI** · [Download beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.1.0) · [Start a meeting](#start-a-meeting)
 
-![Two independent answers about offline editing](docs/meeting.png)
+## Built with itself
 
-## One meeting, two ongoing conversations
+Early in development, I used it to run three rounds of cross-review. Codex worked on the backend and communication protocol. Antigravity worked on the interface. They reviewed the tool they were using to talk to each other.
 
-**Before the meeting**, Codex knows how edits are stored. Antigravity knows what the writer sees. The desk shares what participants post to the meeting and keeps the two chat histories separate. Include any constraints both agents need in your opening question.
+One problem stood out when we compared the chat with the handoff. Imagine an agent writes a detailed proposal. I accept it and add “Go with this.” **What can the next developer do with a brief that says only “Go with this”?**
 
-**During the meeting**, choose independent answers so each participant commits to a proposal before seeing the other’s. After the reveal, ask “If the writer ignores the prompt and closes the app, will both versions survive?” You can settle the data requirement and leave the wording open, even if the agents disagree.
+The review changed how the desk writes handoffs. Accepting a proposal now brings the original text into the brief. Correcting a decision keeps only a reference to the superseded version so outdated instructions stay out of the assignment.
 
-**After the meeting**, suppose you decide to keep both versions and put a quiet indicator beside the title. Check that both agents received the decision, then end the meeting. Ask Codex to add a reconnection test in the original debugging thread and Antigravity to revise the indicator in the original design thread. Or export the accepted requirements for someone else to implement.
+Another disagreement during development shaped the controls you see today.
 
-## When is a meeting worth it?
+- **Codex** proposed four modes for independent analysis, cross-review, exploring different perspectives and open discussion.
+- **Antigravity** pushed back. Cross-review can happen after answers are revealed. Different perspectives can be assigned when asking the question. Why make people choose among four modes every time?
+- **I chose two modes.** Open discussion is the default. Independent answers can have different perspectives. The wait duration is a separate choice.
 
-Bring the agents together when they have different evidence and you want to understand why their recommendations differ. For two short answers, the original windows may be enough.
+That is when I find the desk most useful. Each participant can draw on work it has already done to spot a problem in the other’s proposal. I can question both, record a decision and continue in the original threads.
 
-| Scenario | Give each participant a different question | Leave with |
-| --- | --- | --- |
-| Research | Where does the source say this? Do the original conditions apply here? | Page references, gaps in the evidence and narrower claims |
-| Product design | Two devices edit one note offline. Where could text get lost? When would a prompt interrupt the writer? | A conflict policy and reconnection tests |
-| Code review | Ask both to read the same diff. Can one reproduce a failure while the other looks for counterexamples and missing tests? | Reproduction steps, priorities and a handoff |
-| Personal decisions | What fits the budget? What would change the recommendation? | A rationale, objections and conditions for revisiting the choice |
+![The desk after a reveal, using fictional demo messages](docs/meeting.png)
+
+## Two more situations worth a meeting
+
+### Two weeks of separate frontend and backend work, one redesign
+
+Antigravity remembers why users rejected the last design. Codex knows which old endpoints still have callers. Before committing to a rewrite, ask both:
+
+> If we can change only one module next week, where should we start? Cite a problem you encountered and a compatibility requirement the other participant might miss.
+
+Put shared constraints in the handoff. Once both have received the decision, end the meeting. Continue the UI changes in the design thread and the compatibility tests in the backend thread without retelling two weeks of project history.
+
+### One assistant helped draft a research proposal. Ask another to check it.
+
+Ask Antigravity to explain why it chose the key parameters. Have Codex check the original sources independently. Select independent answers to keep this round’s drafts separate until the reveal.
+
+> Cite the original page, the conditions it applies to and any inference you made. Which assumption would most change the conclusion if it failed?
+
+Compare the answers with the sources. Record verified findings and leave disputed parameters open. Both conversations retain their histories, so choose a reviewer that did not help write the proposal if you want a fresh perspective.
 
 ## Choosing a tool
 
