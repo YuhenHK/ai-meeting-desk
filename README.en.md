@@ -2,17 +2,29 @@
 
 [中文](README.md) · [Privacy](PRIVACY.md) · [PolyForm Noncommercial 1.0.0](LICENSE)
 
-Source available for permitted purposes under the license, including specified organizational uses. Commercial use outside those terms requires separate written permission from the rights holder.
+**Your agents already know your project. Let them talk.**
 
-**Already have two assistants that know your project? Invite them to the same meeting.** Ask Codex and Antigravity to answer independently, challenge each other’s assumptions and leave the final decision to you, even when they disagree.
+You and Codex have traced a bug that loses edits during sync. In another conversation, you and Antigravity have tried three conflict prompts and learned which one interrupts the writer most. Now you have a question for both of them.
+
+> A phone and a laptop edited the same paragraph offline. When they reconnect, can we keep both versions and let the writer keep typing?
+
+AI Meeting Desk lets you chair a meeting across **your existing Codex and Antigravity conversations**. Paste one invitation into each client. Both assistants can draw on the work you’ve already done together, without starting fresh sessions, setting up another model API key or relaying every reply by hand.
 
 **Windows · Python 3.12 · Simplified Chinese UI** · [Download beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.1.0) · [Start a meeting](#start-a-meeting)
 
 ![Two independent answers about offline editing](docs/meeting.png)
 
+## One meeting, two ongoing conversations
+
+**Before the meeting**, Codex knows how edits are stored. Antigravity knows what the writer sees. The desk shares what participants post to the meeting and keeps the two chat histories separate. Include any constraints both agents need in your opening question.
+
+**During the meeting**, choose independent answers so each participant commits to a proposal before seeing the other’s. After the reveal, ask “If the writer ignores the prompt and closes the app, will both versions survive?” You can settle the data requirement and leave the wording open, even if the agents disagree.
+
+**After the meeting**, suppose you decide to keep both versions and put a quiet indicator beside the title. Check that both agents received the decision, then end the meeting. Ask Codex to add a reconnection test in the original debugging thread and Antigravity to revise the indicator in the original design thread. Or export the accepted requirements for someone else to implement.
+
 ## When is a meeting worth it?
 
-Use it when each conversation has different background information and you want to compare the reasoning behind two recommendations. Each client keeps its own history. The desk relays what participants post to the meeting. For a quick comparison of two short answers, the original windows may be enough.
+Bring the agents together when they have different evidence and you want to understand why their recommendations differ. For two short answers, the original windows may be enough.
 
 | Scenario | Give each participant a different question | Leave with |
 | --- | --- | --- |
@@ -22,6 +34,8 @@ Use it when each conversation has different background information and you want 
 | Personal decisions | What fits the budget? What would change the recommendation? | A rationale, objections and conditions for revisiting the choice |
 
 ## Choosing a tool
+
+**Considering [Crewroom](https://github.com/ptrip3/crewroom)?** Both tools connect existing sessions. Choose Crewroom if you want a mention to wake an agent across clients. Choose AI Meeting Desk if you want independent proposals, a pause for your decision and a record of which decisions still apply. The trade-off is a manual invitation each meeting and a manual rejoin if listening stops.
 
 ### Setup and usage costs
 
@@ -66,5 +80,7 @@ Windows, Python 3.12 with the Windows launcher, and two signed-in desktop agents
 Optional decision sync defaults to the installation tree. Set `$env:AI_MEETING_WORKSPACE = 'D:\Projects'` in PowerShell before launch to select a trusted root. Read [Privacy](PRIVACY.md) before enabling usage tracking.
 
 For a synthetic log check, run `py -3.12 tests/check_recap.py .`. Browser tests additionally require Playwright and Edge. Independent community project.
+
+Source available for permitted purposes under the license, including specified organizational uses. Commercial use outside those terms requires separate written permission from the rights holder.
 
 Personal project · v0.1.0 Beta. Supports Codex and Antigravity. No other clients are planned and there is no update schedule. Issues and suggestions are welcome. Code contributions are currently closed. For commercial licensing, see [YuhenHK](https://github.com/YuhenHK).
