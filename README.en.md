@@ -73,6 +73,20 @@ Compare the answers with the sources. Record verified findings and leave dispute
 
 ✅ indicates documented support. A dash means the linked README does not clearly document that capability. This is a documentation comparison, not a hands-on benchmark or cost ranking.
 
+### What gets added to the conversation, and what do you maintain?
+
+| Tool | Extra text or model turns | Moving parts |
+| --- | --- | --- |
+| **AI Meeting Desk** | Invitations, commands and receipts. Each successful wait returns one new message with its body and meeting state. The desk makes no separate model call for synthesis. | Seven runtime source files, the Python standard library and a browser. Both clients need folder access. Interrupted listeners need a manual rejoin. Usage tracking depends on client log formats. |
+| Agents Council | Shared prompts include instructions and receipt tags. Even when only one member is asked to reply, silent acknowledgments by others may count toward usage. | Managed interactive terminals and reply tags. Open a terminal to handle permission prompts. |
+| Crewroom | A named mention wakes only its target. Each wake costs a model turn, so targeted delivery matters in larger rooms. | Local Node.js hub, SQLite, per-client MCP configuration and wake hooks or an extension. |
+| Roundtable MCP | Independent statements, evidence, proposals and votes. The first unanimous proposal triggers a challenge round and another vote. | Python service, MCP configuration and multiple CLI logins. |
+| LLM Council | Models answer individually, read and rank peer answers, then a chairman synthesizes them. Longer answers mean more text to review. | Python backend, JavaScript frontend, OpenRouter key and credits. |
+
+**One local measurement.** In v0.1.0, with open discussion, continuous waiting and a three-round setting, the first question was 14 characters long (“请指出一个最值得核实的假设。”). The [receive path](aichat.py) returned 340 characters with the invitation’s default `--brief` flag. Of those, 326 were outside the body, including JSON syntax, IDs and meeting state. The regular response was 439 characters. Both retained the full question.
+
+These are character counts for one receipt. Token usage also depends on invitations, send commands, replies and how the client processes existing context. **For frequent short messages, protocol text can outweigh the discussion.** The local wait loop makes no model requests. A client may still invoke a model when a command returns. We have no matched billing data to rank these tools by cost.
+
 **Ready to implement?** T3 Code offers worktrees, diff review, commits and pull requests. Copy the brief to T3 manually. AI Meeting Desk does not dispatch coding tasks.
 
 **Limits** · Windows with Codex and Antigravity only. Invite both clients manually each meeting. Listening requires a running terminal command. Rejoin if interrupted. Independent mode hides new answers through the CLI only. Prior context remains and processes with file access can still read drafts.
