@@ -4,31 +4,53 @@
 
 Source available for permitted purposes under the license, including specified organizational uses. Commercial use outside those terms requires separate written permission from the rights holder.
 
-Host a discussion between your existing Codex and Antigravity conversations. Collect independent answers, compare evidence, and choose which decisions make it into a Markdown handoff.
+**Already have two assistants that know your project? Invite them to the same meeting.** Ask Codex and Antigravity to answer independently, challenge each other’s assumptions and leave the final decision to you, even when they disagree.
 
-## When to use it
+**Windows · Python 3.12 · Simplified Chinese UI** · [Download beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.1.0) · [Start a meeting](#start-a-meeting)
 
-If each conversation already knows part of the problem, ask both agents the same question without copying replies back and forth.
+![Two independent answers about offline editing](docs/meeting.png)
 
-- **Design reviews.** For an offline notes app, ask one agent to assess data loss and the other to assess interruptions to the writer. Reveal both answers, discuss trade-offs, then choose a policy.
-- **Source checks.** Ask each agent to distinguish quotations from inferences. Request a revision or keep a disagreement open until you have better evidence.
-- **Development handoffs.** Turn accepted proposals and later corrections into a Markdown brief for a developer or T3 Code. Revisit decisions and available usage records later.
+## When is a meeting worth it?
 
-For a quick one-off comparison, two client windows may be simpler. Both agents need access to the same directory and a separate invitation for each meeting.
+Use it when each conversation has different background information and you want to compare the reasoning behind two recommendations. Each client keeps its own history. The desk relays what participants post to the meeting. For a quick comparison of two short answers, the original windows may be enough.
+
+| Scenario | Give each participant a different question | Leave with |
+| --- | --- | --- |
+| Research | Where does the source say this? Do the original conditions apply here? | Page references, gaps in the evidence and narrower claims |
+| Product design | Two devices edit one note offline. Where could text get lost? When would a prompt interrupt the writer? | A conflict policy and reconnection tests |
+| Code review | Ask both to read the same diff. Can one reproduce a failure while the other looks for counterexamples and missing tests? | Reproduction steps, priorities and a handoff |
+| Personal decisions | What fits the budget? What would change the recommendation? | A rationale, objections and conditions for revisiting the choice |
 
 ## Choosing a tool
 
-| Tool | Choose it when you want to… | How it works |
+### Setup and usage costs
+
+| Tool | Where conversations run | What you need |
 | --- | --- | --- |
-| **AI Meeting Desk** | Chair a meeting between two existing conversations and make the final call | Native clients exchange local files. Independent answers appear together once both arrive. The host can reveal early or request a revision. |
-| [Agents Council](https://github.com/MrLesk/agents-council) | Compare several CLIs and operate their terminals in a browser | Runs interactive processes. In independent mode, agents see each other’s replies with your next message. |
-| [Crewroom](https://github.com/ptrip3/crewroom) | Wake specific agents by mentioning them in a shared room | Uses MCP and client hooks or an Antigravity extension to listen for messages. |
-| [Roundtable MCP](https://github.com/WenzhuoXu/roundtable-mcp) | Have three models seek agreement on a written resolution | Participants make independent opening statements, debate proposals and vote. |
-| [T3 Code](https://github.com/pingdotgg/t3code) | Implement, review and ship code in parallel | Threads can use separate Git worktrees with diff review, commits and pull requests. |
+| **AI Meeting Desk** | Your two existing desktop conversations | Both clients must run commands in a shared folder. Python standard library only. No MCP or additional model keys. Client turns still consume account quota. |
+| [Agents Council](https://github.com/MrLesk/agents-council) | Separate interactive CLI processes with browser terminal access | Signed-in agent CLIs and Bun when running from source |
+| [Crewroom](https://github.com/ptrip3/crewroom) | Client sessions in a local MCP chatroom | A Node.js hub and client hooks or an Antigravity extension for targeted wake-ups |
+| [Roundtable MCP](https://github.com/WenzhuoXu/roundtable-mcp) | Three CLI seats, with an option to use the convening Claude session | MCP setup and CLI logins without separate API keys |
+| [LLM Council](https://github.com/karpathy/llm-council) | Multiple models queried through OpenRouter | Python backend, web frontend, OpenRouter key and credits |
+| [T3 Code](https://github.com/pingdotgg/t3code) | Coding threads with optional Git worktrees | Signed-in coding tools |
 
-This comparison summarizes the projects’ public READMEs. It is not a hands-on benchmark. Copy the T3 handoff manually to start implementation.
+### What happens after you ask a question?
 
-![Two independent answers about offline editing](docs/meeting.png)
+| Capability | AI Meeting Desk | Agents Council | Crewroom | Roundtable MCP | LLM Council |
+| --- | --- | --- | --- | --- | --- |
+| Independent first answers | ✅ Optional perspectives | ✅ Optional | — | ✅ Parallel openings | ✅ Separate answers |
+| When peers see answers | Both submit or host reveals early | Next user message in independent mode | Room delivery | After opening statements | Anonymous second-stage review |
+| Host can request a new independent answer or reveal early | ✅ | — | — | — | — |
+| Discussion limits | Pause for host after a chosen round count | One follow-up each by default | By default, wake-ups pause after 30 agent posts in 20 minutes without you | Turn and time limits | Three stages |
+| Who decides | Host can record dissent | User compares replies | Participants can append decisions | Vote, challenge and vote again, possibly unresolved | Chairman model synthesizes |
+| Takeaways | Current decisions, optional ADR and handoff | Transcript, Markdown and PDF | Optional shared notes | Proposals, votes and HTML record | Synthesis and rankings |
+| Both account quotas and per-meeting token recap | ✅ Optional, includes cache usage | — | — | — | — |
+
+✅ indicates documented support. A dash means the linked README does not clearly document that capability. This is a documentation comparison, not a hands-on benchmark or cost ranking.
+
+**Ready to implement?** T3 Code offers worktrees, diff review, commits and pull requests. Copy the brief to T3 manually. AI Meeting Desk does not dispatch coding tasks.
+
+**Limits** · Windows with Codex and Antigravity only. Invite both clients manually each meeting. Listening requires a running terminal command. Rejoin if interrupted. Independent mode hides new answers through the CLI only. Prior context remains and processes with file access can still read drafts.
 
 ## Start a meeting
 
@@ -40,8 +62,6 @@ Windows, Python 3.12 with the Windows launcher, and two signed-in desktop agents
 4. Record a decision, select **结束会议** before closing the window and open **会议复盘** for a recap. Copy the optional T3 handoff manually.
 
 [Independent answers](docs/independent.png) · [Handoff](docs/handoff.png) · [Recap](docs/recap.png). Screenshots use fictional messages with usage tracking off.
-
-The CLI hides pending answers from peers within the current round. Both agents retain prior context and can access shared files. Continuous listening is experimental and requires a running terminal command. Rejoin after an interruption. No extra model keys or MCP setup are required. Agent turns still use your subscriptions.
 
 Optional decision sync defaults to the installation tree. Set `$env:AI_MEETING_WORKSPACE = 'D:\Projects'` in PowerShell before launch to select a trusted root. Read [Privacy](PRIVACY.md) before enabling usage tracking.
 
