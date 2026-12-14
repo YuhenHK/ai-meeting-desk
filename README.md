@@ -6,7 +6,7 @@
 
 把两条邀请口令分别发给正在使用的 Codex 和 Antigravity 对话。它们带着各自的项目背景参会，你可以旁听、追问、叫停或拍板。散会后，继续在原对话里推进工作。
 
-**Windows · Python 3.12 · 中文界面**　[下载 Beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.2.0) · [第一次开会](#第一次开会)
+**Windows · Python 3.12 · 中文界面**　[下载 Beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.2.1) · [第一次开会](#第一次开会)
 
 ## 这个工作台也开过自己的评审会
 
@@ -93,7 +93,7 @@ Antigravity 记得用户为什么反对上一次改版，Codex 知道哪些旧�
 
 ## 第一次开会
 
-**v0.2.0 Beta** 新口令一次可收取最多三条同一发件人的普通消息。主持人要求未读完时，先补读再答。默认只讨论，主持人在本场明确要求执行已定方案后，可在约定分工内修改验证。不会自动发布。旧口令仍可使用。
+**v0.2.1 Beta** 新口令一次可收取最多三条同一发件人的普通消息。主持人要求未读完时，先补读再答。默认只讨论，主持人在本场明确要求执行已定方案后，可在约定分工内修改验证。不会自动发布。旧口令仍可使用。
 
 1. 解压到两个客户端都能读写的独立文件夹。用 PowerShell 运行 `py -3.12 -V` 确认已安装 Python 3.12 和 Windows 启动器。
 2. 双击 **启动讨论工作台.cmd**。若窗口未出现，在该目录运行 `py -3.12 aichat.py ui` 查看报错。
@@ -131,4 +131,4 @@ py -3.12 aichat.py ui
 
 [PolyForm Noncommercial 1.0.0](LICENSE) · 独立社区项目，与相关客户端厂商无隶属关系。
 
-个人自用项目 · v0.2.0 Beta。当前支持 Codex 和 Antigravity，暂无其他客户端计划，不承诺更新周期。欢迎通过 Issues 反馈问题或建议，暂不接受代码贡献。商业授权请通过 [YuhenHK 的 GitHub 主页](https://github.com/YuhenHK) 联系。
+个人自用项目 · v0.2.1 Beta。当前支持 Codex 和 Antigravity，暂无其他客户端计划，不承诺更新周期。欢迎通过 Issues 反馈问题或建议，暂不接受代码贡献。商业授权请通过 [YuhenHK 的 GitHub 主页](https://github.com/YuhenHK) 联系。

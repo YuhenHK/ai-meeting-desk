@@ -21,7 +21,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'remaining' not in run(batch=False)
     db.mark(t,'agy',mid,2)
     db.send(t,'agy','obsolete')
-    ids=[db.send(t,'user',str(i)) for i in range(4)]
+    from unittest.mock import patch
+    with patch.object(db.time,'time_ns',return_value=db.time.time_ns()):
+        ids=[db.send(t,'user',str(i)) for i in range(4)]
+    assert len({k.split('-')[0] for k in ids})==4 and ids==sorted(ids)
     p=run()
     assert [x['id'] for x in p['messages']]==ids[:3]
     assert p['remaining']==dict(user=1,peer=0) and p['protocol']['next']=='read_more'

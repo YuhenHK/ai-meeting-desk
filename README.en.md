@@ -6,7 +6,7 @@
 
 Send one invitation to your current Codex conversation and another to Antigravity. Each brings its own project history. You can listen, challenge an assumption, pause the discussion or make the call. After the meeting, keep working in the same two threads.
 
-**Windows · Python 3.12 · Simplified Chinese UI** · [Download beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.2.0) · [Start a meeting](#start-a-meeting)
+**Windows · Python 3.12 · Simplified Chinese UI** · [Download beta](https://github.com/YuhenHK/ai-meeting-desk/releases/tag/v0.2.1) · [Start a meeting](#start-a-meeting)
 
 ## Built with itself
 
@@ -93,7 +93,7 @@ These are character counts for one receipt. Token usage also depends on invitati
 
 ## Start a meeting
 
-**v0.2.0 Beta** New invitations group up to three ordinary messages from the same sender. Agents must read pending host instructions before replying. Discussion is the default. The host can explicitly authorize implementation within an agreed scope during the meeting. Publishing remains separate. Older invitations still work.
+**v0.2.1 Beta** New invitations group up to three ordinary messages from the same sender. Agents must read pending host instructions before replying. Discussion is the default. The host can explicitly authorize implementation within an agreed scope during the meeting. Publishing remains separate. Older invitations still work.
 
 Windows, Python 3.12 with the Windows launcher, and two signed-in desktop agents with local shell access are required. The interface and invitation prompts are in Simplified Chinese. Runtime code uses the Python standard library.
 
@@ -110,4 +110,4 @@ For a synthetic log check, run `py -3.12 tests/check_recap.py .`. Browser tests 
 
 Source available for permitted purposes under the license, including specified organizational uses. Commercial use outside those terms requires separate written permission from the rights holder.
 
-Personal project · v0.2.0 Beta. Supports Codex and Antigravity. No other clients are planned and there is no update schedule. Issues and suggestions are welcome. Code contributions are currently closed. For commercial licensing, see [YuhenHK](https://github.com/YuhenHK).
+Personal project · v0.2.1 Beta. Supports Codex and Antigravity. No other clients are planned and there is no update schedule. Issues and suggestions are welcome. Code contributions are currently closed. For commercial licensing, see [YuhenHK](https://github.com/YuhenHK).

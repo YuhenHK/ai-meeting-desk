@@ -135,6 +135,12 @@ def commit_round(t,d):
 def next_key():
     return str(time.time_ns())+'-'+secrets.token_hex(6)
 
+def next_message_key(t,d):
+    # All message writers hold the store lock. Windows wall-clock ticks can repeat.
+    last=max(ids(t,d),default='0')
+    stamp=max(time.time_ns(),int(last.split('-',1)[0])+1)
+    return str(stamp)+'-'+secrets.token_hex(6)
+
 def write_msg(path,m,body):
     save(path,'<!--aichat-meta\n'+json.dumps(m,ensure_ascii=False).replace('-->',r'--\u003e')+'\n-->\n'+body)
 
@@ -146,7 +152,7 @@ def stage(t,d,m,body,role,visibility='public'):
 
 def control_message(t,d,text,actor='all',role='control'):
     r=d['round']
-    m=dict(id=next_key(),who='user',kind='研判通知',to=actor,reply=r['id'],
+    m=dict(id=next_message_key(t,d),who='user',kind='研判通知',to=actor,reply=r['id'],
            summary=text,at=time.time(),urgent=True,system=True)
     stage(t,d,m,text,role)
     return m['id']
@@ -198,7 +204,7 @@ def meeting_control(t,request):
         elif action=='resume' and m['status']=='paused':
             m['status']='active'
         elif action=='continue' and m['status']=='active' and m['awaitingHost']:
-            key=next_key()
+            key=next_message_key(t,d)
             d['limitAfter']=key
             m.update(awaitingHost=False,peerAfter=key)
             previous=[r['id'] for r in history(t,d) if r['who'] in MEMBERS and r['visibility']=='public' and r['id']>=m['id'] and r['to']=='all']
@@ -265,7 +271,7 @@ def respond_request(t,request):
         check(visibility(d,key)=='public','原消息不可见')
         body=labels[action]+' · '+(detail.get('need') or read(t,key,False)['summary'])
         if text:body+='\n'+text
-        mid=next_key()
+        mid=next_message_key(t,d)
         msg=dict(id=mid,who='user',kind='补充',to=actor,reply=key,at=time.time(),
                  urgent=True,summary=' '.join(body.split())[:150],requestAction=action)
         write_msg(t/'messages'/(mid+'.md'),msg,body)
@@ -329,7 +335,7 @@ def manage(t,request):
                 import usage
                 cfg=usage.monitor_state(t)
                 check(request.get('previousMonitor')==cfg['enabled'],'监控设置已变化，请重新打开会议设置')
-                key=next_key()
+                key=next_message_key(t,d)
                 d['limitAfter']=key
                 if 'waitMode' in request:
                     prev=d.get('meeting')
@@ -534,7 +540,7 @@ def send(t,who,body,kind='讨论',to='all',reply='',summary='',urgent=False,
                     check(mode=='independent','请选择关联的待拍板事项，或明确选独立决定')
         else:
             check(not mode and not target,'仅正式要求支持替换或补充')
-        key=next_key()
+        key=next_message_key(t,d)
         m=dict(id=key,who=who,to=to,kind=kind,summary=summary.strip() or ' '.join(body.split())[:150],
                reply=reply,urgent=urgent,at=time.time(),mode=mode,supersedes=replaces)
         if not submit_round(t,d,m,body,discussion_revision):
