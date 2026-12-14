@@ -6,6 +6,28 @@ Source available for permitted purposes under the license, including specified o
 
 Host a discussion between your existing Codex and Antigravity conversations. Collect independent answers, compare evidence, and choose which decisions make it into a Markdown handoff.
 
+## When to use it
+
+If each conversation already knows part of the problem, ask both agents the same question without copying replies back and forth.
+
+- **Design reviews.** For an offline notes app, ask one agent to assess data loss and the other to assess interruptions to the writer. Reveal both answers, discuss trade-offs, then choose a policy.
+- **Source checks.** Ask each agent to distinguish quotations from inferences. Request a revision or keep a disagreement open until you have better evidence.
+- **Development handoffs.** Turn accepted proposals and later corrections into a Markdown brief for a developer or T3 Code. Revisit decisions and available usage records later.
+
+For a quick one-off comparison, two client windows may be simpler. Both agents need access to the same directory and a separate invitation for each meeting.
+
+## Choosing a tool
+
+| Tool | Choose it when you want to… | How it works |
+| --- | --- | --- |
+| **AI Meeting Desk** | Chair a meeting between two existing conversations and make the final call | Native clients exchange local files. Independent answers appear together once both arrive. The host can reveal early or request a revision. |
+| [Agents Council](https://github.com/MrLesk/agents-council) | Compare several CLIs and operate their terminals in a browser | Runs interactive processes. In independent mode, agents see each other’s replies with your next message. |
+| [Crewroom](https://github.com/ptrip3/crewroom) | Wake specific agents by mentioning them in a shared room | Uses MCP and client hooks or an Antigravity extension to listen for messages. |
+| [Roundtable MCP](https://github.com/WenzhuoXu/roundtable-mcp) | Have three models seek agreement on a written resolution | Participants make independent opening statements, debate proposals and vote. |
+| [T3 Code](https://github.com/pingdotgg/t3code) | Implement, review and ship code in parallel | Threads can use separate Git worktrees with diff review, commits and pull requests. |
+
+This comparison summarizes the projects’ public READMEs. It is not a hands-on benchmark. Copy the T3 handoff manually to start implementation.
+
 ![Two independent answers about offline editing](docs/meeting.png)
 
 ## Start a meeting
