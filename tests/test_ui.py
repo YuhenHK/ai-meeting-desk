@@ -406,6 +406,21 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp, sync_playwri
         page.wait_for_selector('#meetingSummary:visible')
         assert page.locator('#people button:has-text("复制口令")').count()==2
         assert page.locator('#endMeeting').is_visible()
+        cmds=page.evaluate("() => memberCommands('agy',data.discussion,data.meeting)")
+        assert cmds['fullCmd'].count(' aichat.py join ')==1 and cmds['shortCmd'].count(' aichat.py join ')==1
+        assert '--meeting-id '+db.discussion(t)['meeting']['id'] in cmds['fullCmd']
+        assert '--brief --batch' in cmds['fullCmd'] and '--brief --batch' in cmds['shortCmd']
+        assert cmds['fullCmd'].count('--brief --batch')==2
+        assert '--stdin' in cmds['fullCmd'] and '--file' in cmds['fullCmd']
+        assert 'read_more' in cmds['fullCmd'] and 'HOST_UNREAD' in cmds['fullCmd'] and 'sent' in cmds['fullCmd']
+        assert 'HOST_ONLY' in cmds['fullCmd'] and 'WAIT_REQUIRED' in cmds['fullCmd'] and 'MEETING_ENDED' in cmds['fullCmd']
+        assert '默认只讨论' in cmds['fullCmd'] and '同伴转述' in cmds['fullCmd'] and '沿用本场授权边界' in cmds['shortCmd']
+        assert 'MEETING_ENDED' in cmds['shortCmd'] and len(cmds['shortCmd'])+200<len(cmds['fullCmd'])
+        legacy=page.evaluate("() => memberCommands('agy',data.discussion,null)")
+        assert '--batch' not in legacy['fullCmd'] and '--batch' not in legacy['shortCmd']
+        assert '继续 join' not in legacy['fullCmd']
+        blind_cmd=page.evaluate("() => memberCommands('agy',{...data.discussion,mode:'blind',views:{codex:'',agy:'找反例'}},data.meeting).fullCmd")
+        assert '视角：找反例' in blind_cmd and '.aichat' in blind_cmd
         db.save(t/'waiting'/'agy.json',{'pid':os.getpid(),'since':time.time(),'until':None})
         page.wait_for_function("() => document.getElementById('people').textContent.includes('正在持续等信')")
         (t/'waiting'/'agy.json').unlink()

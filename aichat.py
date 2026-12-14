@@ -44,7 +44,29 @@ def incoming(t,actor):
         return sorted(rows,key=lambda r:(r['who']!='user',r['id']!=m['peerAfter']))
     return sorted(rows,key=lambda r:(r['who']!='user',not r['urgent'],r['id']))
 
-def meeting_wait(t,actor,d,brief,sent=None):
+def batch_packet(t,actor,d,brief,rows):
+    # Control messages and independent answers must keep their own instructions.
+    def separate(r):
+        return r['kind'] in db.FORMAL or r.get('role') or r.get('system') or r.get('urgent') or r['kind']=='待拍板'
+    messages=[]
+    size=0
+    for row in rows[:3]:
+        if messages and (row['who']!=rows[0]['who'] or separate(row)):break
+        msg=db.agent_read(t,actor,row['id'])
+        size+=len(msg['body'])
+        if messages and size>4000:break
+        messages.append(brief_message(msg) if brief else msg)
+        if separate(row):break
+    rest=rows[len(messages):]
+    users=sum(r['who']=='user' for r in rest)
+    result=dict(status='RECEIVED',protocol=protocol(t,d),remaining=dict(user=users,peer=len(rest)-users))
+    if users:result['protocol']['next']='read_more'
+    if len(messages)==1:result['message_data']=messages[0]
+    else:result['messages']=messages
+    for msg in messages:db.mark(t,actor,msg['id'],2)
+    return result
+
+def meeting_wait(t,actor,d,brief,sent=None,batch=False):
     m=db.meeting(d)
     epoch=m.get('waitEpoch',0)
     duration=db.WAIT_SECONDS[m['waitMode']]
@@ -79,7 +101,9 @@ def meeting_wait(t,actor,d,brief,sent=None):
                         record.update(until=until)
                         db.save(path,record)
                     if session['status']=='active':
-                        rows=incoming(t,actor)
+                        rows=db.meeting_unread(t,actor,settings) if batch else incoming(t,actor)
+                        if rows and batch:
+                            return show(dict(batch_packet(t,actor,settings,brief,rows),**meta))
                         if rows:
                             key=rows[0]['id']
                             msg=db.agent_read(t,actor,key)
@@ -166,7 +190,7 @@ def publish(t,a):
     def send(body):
         body=body.replace('\r\n','\n')
         if a.action=='stage':return db.submit_stage(t,a.actor,body)
-        return db.send(t,a.actor,body,a.kind,a.to,a.reply,a.summary,session_id=a.session)
+        return db.send(t,a.actor,body,a.kind,a.to,a.reply,a.summary,session_id=a.session,batch=a.batch)
 
     if a.stdin:
         db.check(not sys.stdin.isatty(),'请通过管道传入 UTF-8 正文')
@@ -206,6 +230,7 @@ def main():
     p.add_argument('--kind',choices=['讨论','提问','建议','待拍板'],default='讨论')
     p.add_argument('--to',choices=['all','codex','agy','user'],default='all')
     p.add_argument('--brief',action='store_true',help='减少重复字段，保留正文和引用')
+    p.add_argument('--batch',action='store_true',help='会中同一发件人的普通消息按时间顺序合并，最多三条')
     wait_opt=p.add_mutually_exclusive_group()
     wait_opt.add_argument('--wait',action='store_true',help='发送成功后立即等待一条新消息')
     wait_opt.add_argument('--no-wait',action='store_true',help='本次发送后不自动等待')
@@ -222,6 +247,7 @@ def main():
     if a.file is not None or a.stdin:
         if a.action not in ('send','stage') or a.value or a.file=='':p.error('send/stage 只能选一种正文来源')
     if (a.wait or a.no_wait) and a.action!='send':p.error('--wait/--no-wait 仅用于 send')
+    if a.batch and a.action not in ('join','wait','send'):p.error('--batch 仅用于会中 join/wait/send')
     if a.action=='ui':
         try:
             import server
@@ -257,9 +283,9 @@ def main():
     if a.meeting_id and a.meeting_id!=session['id']:return show(dict(status='MEETING_ENDED',exit_allowed=True))
     if session['status']=='ended' and a.action not in ('read','done'):
         return show(dict(status='MEETING_ENDED',exit_allowed=True))
-    if a.action=='join' and not db.live(d):return show(dict(status='NOT_STARTED'))
+    if (a.action=='join' or a.batch) and not db.live(d):return show(dict(status='NOT_STARTED'))
     if db.live(d):
-        if a.action in ('wait','join'):return meeting_wait(t,a.actor,d,a.brief)
+        if a.action in ('wait','join'):return meeting_wait(t,a.actor,d,a.brief,batch=a.batch)
         if a.action=='send' and a.no_wait and session['waitMode']=='continuous':
             return show(dict(status='WAIT_REQUIRED',sent=False,protocol=protocol(t,d)))
         if (session['status']=='paused' or session['awaitingHost']) and a.action not in ('done','stage'):
@@ -267,9 +293,11 @@ def main():
     if a.action=='wait':return receive(t,a.actor,a.timeout,a.brief)
     if a.action in ('send','stage'):
         a.session=session['id']
-        sent=publish(t,a)
+        try:sent=publish(t,a)
+        except db.HostUnread:
+            return show(dict(status='HOST_UNREAD',sent=False,protocol=dict(protocol(t,d),next='read_more')))
         if db.live(d) and a.action=='send' and not a.no_wait:
-            return meeting_wait(t,a.actor,d,a.brief,sent)
+            return meeting_wait(t,a.actor,d,a.brief,sent,batch=a.batch)
         if db.live(d):return show(dict(sent=sent,protocol=protocol(t,d)))
         if a.action=='send' and (a.wait or (not a.no_wait and d.get('autoWait'))):
             return receive(t,a.actor,a.timeout,a.brief,

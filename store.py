@@ -397,6 +397,23 @@ def agent_rows(t,actor):
         if row is not None:projected.append(row)
     return projected
 
+def meeting_unread(t,actor,d):
+    """Use the same visible queue for batch delivery and the send guard, under lock."""
+    m=meeting(d)
+    if m['status']!='active':return []
+    seen=reads(t,actor)
+    pending=[]
+    for row in agent_rows(t,actor):
+        if row['id']<m['id'] or row['who']==actor or row['replaced']:continue
+        if seen.get(row['id'],[0])[0]>=2:continue
+        if row.get('role') in ('question','redo') and not row.get('independent'):continue
+        if row['who']!='user' and (m['awaitingHost'] or row['id']<=m['peerAfter']):continue
+        pending.append(row)
+    return sorted(pending,key=lambda r:(r['who']!='user',r['id']))
+
+class HostUnread(ValueError):
+    pass
+
 def agent_read(t,actor,key):
     d=discussion(t)
     check(key in ids(t,d),'找不到可见消息')
@@ -456,7 +473,7 @@ def validate_version(rows,expected):
     check(expected==decision_version(rows),'决定或待拍板事项已有变化，请重新核对后提交')
 
 def send(t,who,body,kind='讨论',to='all',reply='',summary='',urgent=False,
-         *,version=None,mode='',target='',discussion_revision=None,session_id=None):
+         *,version=None,mode='',target='',discussion_revision=None,session_id=None,batch=False):
     check(who in ROLES and to in (*ROLES,'all') and kind in KINDS and body.strip(),'请检查发言内容和接收人')
     check(who=='user' or kind not in ('决定','纠正','指令'),'仅用户可以发布决定、纠正和指令')
     with lock():
@@ -475,7 +492,9 @@ def send(t,who,body,kind='讨论',to='all',reply='',summary='',urgent=False,
                 check(not reply or reply>=session['id'],'不能跨会议回复')
                 if reply and reply<session['peerAfter'] and not collecting(d):
                     check(reply in ids(t,d) and read(t,reply,False)['who']=='user','主持人已插话，请先读最新要求')
-                for k in reversed(ids(t,d)):
+                if batch and any(r['who']=='user' for r in meeting_unread(t,who,d)):
+                    raise HostUnread('请先读完主持人消息')
+                for k in reversed(ids(t,d)) if not batch else ():
                     if k<session['peerAfter']:break
                     if visibility(d,k)!='public':continue
                     last=read(t,k,False)
