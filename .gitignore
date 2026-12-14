@@ -1,0 +1,13 @@
+.aichat/
+__pycache__/
+*.py[cod]
+*.lnk
+*.log
+.env*
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.zip
+HANDOFF.md
